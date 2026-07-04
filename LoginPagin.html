@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Task Register — Manager Console</title>
+<style>
+:root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --bg-color: #f3f4f6;
+    --card-bg: #ffffff;
+    --text-main: #1f2937;
+    --text-soft: #6b7280;
+    --border: #e5e7eb;
+    --green: #16a34a;
+    --green-tint: #e8f7ee;
+    --amber: #b45309;
+    --amber-tint: #fdf1dd;
+    --danger: #dc2626;
+}
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+}
+
+/* ---------- Login ---------- */
+body.login-body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+.login-container {
+    background: var(--card-bg);
+    padding: 2.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    width: 350px;
+    text-align: center;
+}
+.login-container h2 {
+    margin-bottom: 1.5rem;
+}
+.login-container .subtitle {
+    font-size: 0.8rem;
+    color: var(--text-soft);
+    margin-top: -1.2rem;
+    margin-bottom: 1.5rem;
+}
+.login-container input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 0.95rem;
+}
+.login-container button {
+    width: 100%;
+    padding: 10px;
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.2s ease-in-out;
+}
+.login-container button:hover {
+    background-color: var(--primary-hover);
+}
+.login-container .error {
+    color: var(--danger);
+    font-size: 0.875rem;
+    margin-top: 10px;
+    display: none;
+}
+.login-hint {
+    margin-top: 1.5rem;
+    font-size: 0.75rem;
+    color: var(--text-soft);
+    line-height: 1.5;
+    border-top: 1px dashed var(--border);
+    padding-top: 14px;
+}
+.login-hint code {
+    background: var(--bg-color);
+    padding: 1px 5px;
+    border-radius: 3px;
+}
+
+/* ---------- Dashboard ---------- */
+#dashboard-screen { display: none; min-height: 100vh; }
+
+.topbar {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand h1 { font-size: 18px; margin: 0; color: var(--text-main); }
+.brand .mark {
+    font-size: 11px;
+    font-weight: bold;
+    background: var(--primary);
+    color: #fff;
+    padding: 3px 7px;
+    border-radius: 4px;
+}
+.who { display: flex; align-items: center; gap: 14px; font-size: 13px; }
+.role-pill {
+    font-size: 11px;
+    font-weight: 600;
+    background: #e0e7ff;
+    color: var(--primary);
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+.logout-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 7px 14px;
+    border-radius: 4px;
+    font-size: 12.5px;
+    cursor: pointer;
+}
+.logout-btn:hover { background: var(--bg-color); }
+
+.view-toggle {
+    max-width: 1180px;
+    margin: 20px auto 0;
+    padding: 0 32px;
+    display: flex;
+    justify-content: flex-end;
+}
+.seg {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--card-bg);
+}
+.seg button {
+    border: none;
+    background: transparent;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-soft);
+    cursor: pointer;
+}
+.seg button.active { background: var(--primary); color: #fff; }
+
+.layout {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 32px 60px;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+.panel {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    padding: 22px 24px 24px;
+}
+.panel h2 { font-size: 16px; margin: 0 0 4px; }
+.panel .sub { font-size: 12.5px; color: var(--text-soft); margin: 0 0 18px; }
+
+.field { margin-bottom: 1rem; }
+.field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 6px;
+}
+.field input, .field select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 14px;
+    color: var(--text-main);
+    background: #fff;
+}
+.field select {
+    appearance: none;
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6"><path d="M0 0l5 6 5-6z" fill="%236b7280"/></svg>');
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+}
+
+.assign-btn {
+    width: 100%;
+    padding: 10px;
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 6px;
+    transition: background 0.2s ease-in-out;
+}
+.assign-btn:hover { background-color: var(--primary-hover); }
+
+.form-msg {
+    font-size: 12.5px;
+    margin-top: 12px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    display: none;
+}
+.form-msg.success { display: block; background: var(--green-tint); color: var(--green); }
+.form-msg.error { display: block; background: #fee2e2; color: var(--danger); }
+
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+}
+.table-header .count { font-size: 12px; color: var(--text-soft); }
+
+table { width: 100%; border-collapse: collapse; }
+thead th {
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    font-weight: 600;
+    padding: 0 10px 10px;
+    border-bottom: 1px solid var(--border);
+}
+tbody td {
+    padding: 13px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+    vertical-align: middle;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--bg-color); }
+
+.id-badge {
+    font-size: 11.5px;
+    background: var(--bg-color);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: var(--text-soft);
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+.status-pill.done { background: var(--green-tint); color: var(--green); }
+.status-pill.pending { background: var(--amber-tint); color: var(--amber); }
+.status-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.status-toggle {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+}
+.status-toggle button {
+    border: none;
+    padding: 5px 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: #fff;
+    color: var(--text-soft);
+    cursor: pointer;
+}
+.status-toggle button.on.done { background: var(--green); color: #fff; }
+.status-toggle button.on.pending { background: var(--amber); color: #fff; }
+
+.empty-row td {
+    text-align: center;
+    color: var(--text-soft);
+    font-size: 13px;
+    padding: 34px 10px;
+}
+
+.lock-note {
+    font-size: 11px;
+    color: var(--text-soft);
+    margin-top: 16px;
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+}
+
+footer.note {
+    max-width: 1180px;
+    margin: 0 auto 40px;
+    padding: 0 32px;
+    font-size: 11.5px;
+    color: var(--text-soft);
+    line-height: 1.6;
+    border-top: 1px dashed var(--border);
+    padding-top: 16px;
+}
+</style>
+</head>
+<body class="login-body" id="page-body">
+
+<!-- ============================================================= -->
+<!-- LOGIN SCREEN — Manager/Admin only, no signup path exists       -->
+<!-- ============================================================= -->
+<div id="login-screen">
+  <div class="login-container">
+    <h2>Manager Sign In</h2>
+    <p class="subtitle">Task Register — access reserved for managers</p>
+
+    <form id="login-form" autocomplete="off">
+      <input type="text" id="username" placeholder="Username" autocomplete="off" />
+      <input type="password" id="password" placeholder="Password" autocomplete="off" />
+      <button type="submit">Sign In</button>
+      <div class="error" id="login-error">Incorrect username or password.</div>
+    </form>
+
+    <div class="login-hint">
+      There is no self sign-up — access is reserved for managers.
+      Demo credentials: <code>manager</code> / <code>Manager@123</code>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================= -->
+<!-- DASHBOARD SCREEN                                                -->
+<!-- ============================================================= -->
+<div id="dashboard-screen">
+  <div class="topbar">
+    <div class="brand">
+      <span class="mark">TR</span>
+      <h1>Task Register</h1>
+    </div>
+    <div class="who">
+      <span class="role-pill" id="role-pill">Manager</span>
+      <span id="who-name"></span>
+      <button class="logout-btn" id="logout-btn">Sign out</button>
+    </div>
+  </div>
+
+  <div class="view-toggle">
+    <div class="seg" role="group" aria-label="Preview permissions">
+      <button id="view-manager" class="active">Manager view</button>
+      <button id="view-employee">Preview: Employee view</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- Assign task form -->
+    <div class="panel">
+      <h2>Assign a task</h2>
+      <p class="sub">Creates a row in Task_Management, linked to Task_Titles by ID.</p>
+
+      <form id="assign-form">
+        <div class="field">
+          <label for="employee-name">Employee name</label>
+          <input type="text" id="employee-name" placeholder="e.g. Priya Shah" />
+        </div>
+        <div class="field">
+          <label for="task-title-select">Task title</label>
+          <select id="task-title-select"></select>
+        </div>
+        <button type="submit" class="assign-btn">Assign task</button>
+        <div class="form-msg" id="form-msg"></div>
+      </form>
+
+      <div class="lock-note">
+        <span>🔒</span>
+        <span>Only a signed-in manager can mark a task Completed / Not Completed. This is enforced regardless of which view is selected above.</span>
+      </div>
+    </div>
+
+    <!-- Task list (joined view) -->
+    <div class="panel">
+      <div class="table-header">
+        <h2 style="margin:0;">Assigned tasks</h2>
+        <span class="count" id="task-count">0 records</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Employee</th>
+            <th>Task title</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="task-tbody">
+          <!-- rows injected by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer class="note">
+    Front-end only demo: data lives in memory for this browser tab (via JavaScript objects that mirror the
+    Task_Titles and Task_Management tables and are joined on Task_Title_ID) and resets on reload. No server,
+    database, or network calls are made.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =========================================================
+     1. HARDCODED MANAGER CREDENTIALS
+     No registration screen exists anywhere in this app.
+     ========================================================= */
+  const MANAGER_CREDENTIALS = {
+    username: "manager",
+    password: "Manager@123"
+  };
+
+  /* =========================================================
+     2. IN-MEMORY "DATABASE"
+     Mirrors the relational schema from the spec:
+       Task_Titles(ID, Title)
+       Task_Management(ID, Employee_Name, Task_Title_ID, Completed)
+     ========================================================= */
+  let nextTaskTitleId = 5;
+  const Task_Titles = [
+    { ID: 1, Title: "Excel Sheet Completion" },
+    { ID: 2, Title: "Coding" },
+    { ID: 3, Title: "Testing" },
+    { ID: 4, Title: "ER Diagram" }
+  ];
+
+  let nextTaskId = 4;
+  const Task_Management = [
+    { ID: 1, Employee_Name: "Aarav Mehta",  Task_Title_ID: 2, Completed: false },
+    { ID: 2, Employee_Name: "Sneha Kulkarni", Task_Title_ID: 4, Completed: true },
+    { ID: 3, Employee_Name: "Rohit Verma",  Task_Title_ID: 3, Completed: false }
+  ];
+
+  /* Simulates:
+     SELECT tm.ID, tm.Employee_Name, tt.Title, tm.Completed
+     FROM Task_Management tm
+     JOIN Task_Titles tt ON tm.Task_Title_ID = tt.ID
+     ORDER BY tm.ID DESC;                                        */
+  function getJoinedTasks(){
+    return Task_Management
+      .map(function(row){
+        const title = Task_Titles.find(function(t){ return t.ID === row.Task_Title_ID; });
+        return {
+          ID: row.ID,
+          Employee_Name: row.Employee_Name,
+          Task_Title: title ? title.Title : "(unknown title)",
+          Completed: row.Completed
+        };
+      })
+      .sort(function(a, b){ return b.ID - a.ID; });
+  }
+
+  /* =========================================================
+     3. AUTH STATE
+     ========================================================= */
+  let isManagerLoggedIn = false;
+  let previewMode = "manager"; // "manager" | "employee" — UI-only demo of the permission rule
+
+  /* =========================================================
+     4. DOM REFS
+     ========================================================= */
+  const pageBody       = document.getElementById("page-body");
+  const loginScreen    = document.getElementById("login-screen");
+  const dashboardScreen= document.getElementById("dashboard-screen");
+  const loginForm      = document.getElementById("login-form");
+  const loginError     = document.getElementById("login-error");
+  const usernameInput  = document.getElementById("username");
+  const passwordInput  = document.getElementById("password");
+  const logoutBtn      = document.getElementById("logout-btn");
+  const whoName        = document.getElementById("who-name");
+
+  const viewManagerBtn  = document.getElementById("view-manager");
+  const viewEmployeeBtn = document.getElementById("view-employee");
+
+  const assignForm        = document.getElementById("assign-form");
+  const employeeNameInput = document.getElementById("employee-name");
+  const taskTitleSelect   = document.getElementById("task-title-select");
+  const formMsg           = document.getElementById("form-msg");
+
+  const taskTbody  = document.getElementById("task-tbody");
+  const taskCount  = document.getElementById("task-count");
+
+  /* =========================================================
+     5. LOGIN
+     ========================================================= */
+  loginForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    const u = usernameInput.value.trim();
+    const p = passwordInput.value;
+
+    if (u === MANAGER_CREDENTIALS.username && p === MANAGER_CREDENTIALS.password){
+      isManagerLoggedIn = true;
+      loginError.style.display = "none";
+      loginForm.reset();
+      showDashboard();
+    } else {
+      loginError.style.display = "block";
+    }
+  });
+
+  logoutBtn.addEventListener("click", function(){
+    isManagerLoggedIn = false;
+    previewMode = "manager";
+    dashboardScreen.style.display = "none";
+    pageBody.classList.add("login-body");
+    loginScreen.style.display = "flex";
+  });
+
+  function showDashboard(){
+    pageBody.classList.remove("login-body");
+    loginScreen.style.display = "none";
+    dashboardScreen.style.display = "block";
+    whoName.textContent = MANAGER_CREDENTIALS.username;
+    populateTaskTitleDropdown();
+    renderTasks();
+  }
+
+  /* =========================================================
+     6. DYNAMIC DROPDOWN — populated from Task_Titles
+     ========================================================= */
+  function populateTaskTitleDropdown(){
+    taskTitleSelect.innerHTML = "";
+    Task_Titles.forEach(function(t){
+      const opt = document.createElement("option");
+      opt.value = t.ID;
+      opt.textContent = t.Title;
+      taskTitleSelect.appendChild(opt);
+    });
+  }
+
+  /* =========================================================
+     7. ASSIGN TASK FORM
+     ========================================================= */
+  assignForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    const name = employeeNameInput.value.trim();
+    const titleId = parseInt(taskTitleSelect.value, 10);
+
+    if (!name){
+      showFormMsg("Enter an employee name before assigning the task.", "error");
+      return;
+    }
+    if (!titleId){
+      showFormMsg("Choose a task title.", "error");
+      return;
+    }
+
+    Task_Management.push({
+      ID: nextTaskId++,
+      Employee_Name: name,
+      Task_Title_ID: titleId,
+      Completed: false // default per schema
+    });
+
+    employeeNameInput.value = "";
+    showFormMsg("Task assigned to " + name + ".", "success");
+    renderTasks();
+  });
+
+  function showFormMsg(text, kind){
+    formMsg.textContent = text;
+    formMsg.className = "form-msg " + kind;
+    setTimeout(function(){
+      formMsg.className = "form-msg";
+    }, 3500);
+  }
+
+  /* =========================================================
+     8. VIEW TOGGLE (demonstrates the permission rule)
+     Only a logged-in manager can ever reach this screen at all,
+     but this toggle simulates what a subordinate would see if
+     this UI were shared: the status becomes read-only.
+     ========================================================= */
+  viewManagerBtn.addEventListener("click", function(){
+    previewMode = "manager";
+    viewManagerBtn.classList.add("active");
+    viewEmployeeBtn.classList.remove("active");
+    renderTasks();
+  });
+  viewEmployeeBtn.addEventListener("click", function(){
+    previewMode = "employee";
+    viewEmployeeBtn.classList.add("active");
+    viewManagerBtn.classList.remove("active");
+    renderTasks();
+  });
+
+  /* =========================================================
+     9. RENDER TASK TABLE (joined data)
+     ========================================================= */
+  function renderTasks(){
+    const rows = getJoinedTasks();
+    taskCount.textContent = rows.length + (rows.length === 1 ? " record" : " records");
+
+    taskTbody.innerHTML = "";
+
+    if (rows.length === 0){
+      const tr = document.createElement("tr");
+      tr.className = "empty-row";
+      tr.innerHTML = '<td colspan="4">No tasks assigned yet.</td>';
+      taskTbody.appendChild(tr);
+      return;
+    }
+
+    const canToggle = isManagerLoggedIn && previewMode === "manager";
+
+    rows.forEach(function(row){
+      const tr = document.createElement("tr");
+
+      const idTd = document.createElement("td");
+      idTd.innerHTML = '<span class="id-badge">#' + String(row.ID).padStart(3, "0") + '</span>';
+
+      const nameTd = document.createElement("td");
+      nameTd.textContent = row.Employee_Name;
+
+      const titleTd = document.createElement("td");
+      titleTd.textContent = row.Task_Title;
+
+      const statusTd = document.createElement("td");
+
+      if (canToggle){
+        // Manager-only interactive toggle
+        const wrap = document.createElement("div");
+        wrap.className = "status-toggle";
+
+        const pendingBtn = document.createElement("button");
+        pendingBtn.type = "button";
+        pendingBtn.textContent = "Not completed";
+        pendingBtn.className = !row.Completed ? "on pending" : "";
+
+        const doneBtn = document.createElement("button");
+        doneBtn.type = "button";
+        doneBtn.textContent = "Completed";
+        doneBtn.className = row.Completed ? "on done" : "";
+
+        pendingBtn.addEventListener("click", function(){
+          setCompleted(row.ID, false);
+        });
+        doneBtn.addEventListener("click", function(){
+          setCompleted(row.ID, true);
+        });
+
+        wrap.appendChild(pendingBtn);
+        wrap.appendChild(doneBtn);
+        statusTd.appendChild(wrap);
+      } else {
+        // Read-only pill for the "employee" preview / non-manager state
+        const pill = document.createElement("span");
+        pill.className = "status-pill " + (row.Completed ? "done" : "pending");
+        pill.innerHTML = '<span class="dot"></span>' + (row.Completed ? "Completed" : "Not completed");
+        statusTd.appendChild(pill);
+      }
+
+      tr.appendChild(idTd);
+      tr.appendChild(nameTd);
+      tr.appendChild(titleTd);
+      tr.appendChild(statusTd);
+      taskTbody.appendChild(tr);
+    });
+  }
+
+  /* Enforces: only the manager can flip Completed, mirroring the
+     server-side check a real backend would perform on this route. */
+  function setCompleted(taskId, value){
+    if (!isManagerLoggedIn){
+      return; // guard, even though this UI is unreachable otherwise
+    }
+    const row = Task_Management.find(function(t){ return t.ID === taskId; });
+    if (row){
+      row.Completed = value;
+      renderTasks();
+    }
+  }
+
+})();
+</script>
+
+</body>
+</html>
